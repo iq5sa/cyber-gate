@@ -39,8 +39,15 @@ return [
     ],
 
     "incident_reports"=>[
-        "label" => "تقرير حادث مستلم",
-        "plural_label" => "تقارير الحوادث المستلمة",
+        "label" => "بلاغ حادث أمني",
+        "plural_label" => "بلاغات الحوادث الأمنية",
+    ],
+
+    "faqs"=>[
+        "label"=>"سؤال شائع (FAQ)",
+        "plural_label"=>"الأسئلة الشائعة (FAQ)"
     ]
+
+
 
 ];

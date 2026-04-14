@@ -30,94 +30,33 @@
             <div class="row justify-content-center">
                 <div class="col-xxl-8 col-xl-9 col-lg-11">
                     <div class="accordion" id="accordionExample">
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="headingOne">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                    ٠١. ما الفرق بين التشفير والاختراق؟
-                                    <span class="line"></span>
-                                </button>
-                            </h2>
-                            <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                <div class="accordion-body">
-                                    <p>التشفير وسيلة لحماية البيانات باستخدام مفاتيح رقمية، بينما الاختراق هو محاولة غير قانونية للوصول إلى تلك البيانات أو الأنظمة.</p>
+                        @foreach($faqs as $index => $faq)
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ $index }}">
+                                    <button class="accordion-button {{ $index != 0 ? 'collapsed' : '' }}"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#collapse{{ $index }}"
+                                            aria-expanded="{{ $index == 0 ? 'true' : 'false' }}"
+                                            aria-controls="collapse{{ $index }}">
+                                        {{ sprintf('%02d. ', $index + 1) }}{{ $faq->question }}
+                                        <span class="line"></span>
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ $index }}"
+                                     class="accordion-collapse collapse {{ $index == 0 ? 'show' : '' }}"
+                                     aria-labelledby="heading{{ $index }}"
+                                     data-bs-parent="#accordionExample">
+                                    <div class="accordion-body">
+                                        <p>{{ $faq->answer }}</p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="headingTwo">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                    ٠٢. ما الخطوات الأساسية لتأمين الخادم؟
-                                    <span class="line"></span>
-                                </button>
-                            </h2>
-                            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                                <div class="accordion-body">
-                                    <p>تحديث الأنظمة، استخدام جدران الحماية، تفعيل التوثيق الثنائي، ومراقبة الأنشطة الغريبة هي بعض الخطوات الأساسية.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="headingThree">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                                    ٠٣. ما هو الجدار الناري ولماذا يُستخدم؟
-                                    <span class="line"></span>
-                                </button>
-                            </h2>
-                            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                <div class="accordion-body">
-                                    <p>الجدار الناري هو أداة أمان تراقب وتتحكم في حركة البيانات الصادرة والواردة لحماية الشبكة من التهديدات.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="headingFour">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                    ٠٤. هل تمثل الأجهزة المحمولة خطرًا أمنيًا؟
-                                    <span class="line"></span>
-                                </button>
-                            </h2>
-                            <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionExample">
-                                <div class="accordion-body">
-                                    <p>نعم، فهي عرضة للتطبيقات الخبيثة، الشبكات العامة، وفقدان البيانات إذا لم يتم تأمينها بشكل مناسب.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="headingFive">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                                    ٠٥. كيف يمكن الحماية من التصيد الإلكتروني؟
-                                    <span class="line"></span>
-                                </button>
-                            </h2>
-                            <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#accordionExample">
-                                <div class="accordion-body">
-                                    <p>تأكد من صحة الروابط، لا تفتح المرفقات المشبوهة، وتحقق دائمًا من هوية المرسل قبل التفاعل مع أي رسالة.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="headingSix">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
-                                    ٠٦. ما هي تكلفة الهجمات السيبرانية على المؤسسات؟
-                                    <span class="line"></span>
-                                </button>
-                            </h2>
-                            <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#accordionExample">
-                                <div class="accordion-body">
-                                    <p>يمكن أن تتراوح من خسائر مالية مباشرة، إلى فقدان السمعة، توقف الخدمات، ودفع غرامات قانونية ضخمة.</p>
-                                </div>
-                            </div>
-                        </div>
-
+                        @endforeach
                     </div>
                 </div>
             </div>
+
         </div>
     </section>
     <!-- faq-area-end -->

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Faq;
 use App\Models\Legislation;
 use App\Models\SecurityTip;
 use Illuminate\Http\Request;
@@ -62,7 +63,9 @@ class FrontendController extends Controller
 
     public function faq()
     {
-        return view('get-help');
+        $faqs = Faq::where('is_active', true)->orderBy('created_at')->get();
+
+        return view('get-help', compact('faqs'));
     }
 
 
