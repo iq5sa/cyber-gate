@@ -3,12 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
+use App\Enums\UserRole;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -59,6 +61,15 @@ class UserResource extends Resource
                 ->required(fn (string $operation): bool => $operation === 'create'),
 
 
+            // Locked on your own account, so an admin can't lock everyone out
+            Select::make('role')
+                ->label(__('dashboard.users.role'))
+                ->options(UserRole::class)
+                ->default(UserRole::Learner)
+                ->selectablePlaceholder(false)
+                ->required()
+                ->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
+
 //            DateTimePicker::make('email_verified_at')
 //                ->label('Email Verified At')
 //                ->nullable(),
@@ -74,6 +85,7 @@ class UserResource extends Resource
         return $table->columns([
             TextColumn::make('name')->searchable()->label(__("dashboard.users.name")),
             TextColumn::make('email')->searchable()->label(__("dashboard.users.email")),
+            TextColumn::make('role')->badge()->label(__("dashboard.users.role")),
             TextColumn::make('email_verified_at')->searchable()->label(__("dashboard.users.email_verified_at")),
             TextColumn::make('created_at')->searchable()->label(__("dashboard.users.created_at"))->since(),
 //            DateTimePicker::make('email_verified_at'),
@@ -85,7 +97,7 @@ class UserResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()
+                    DeleteBulkAction::make()->authorizeIndividualRecords('delete')
                 ])
             ]);
     }

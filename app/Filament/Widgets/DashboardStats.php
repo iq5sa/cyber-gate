@@ -3,7 +3,6 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Legislation;
-use App\Models\IncidentReport;
 use App\Models\Report;
 use App\Models\SecurityTip;
 use App\Models\User;
@@ -21,10 +20,11 @@ class DashboardStats extends BaseWidget
                 ->description('عدد اللوائح والتشريعات')
                 ->descriptionIcon('heroicon-o-document-text'),
 
-            Stat::make('Total Incident Reports', IncidentReport::count() + Report::count())
+            Stat::make('Total Incident Reports', Report::count())
                 ->label('الحوادث السيبرانية')
                 ->description('عدد تقارير الحوادث')
-                ->descriptionIcon('heroicon-o-exclamation-circle'),
+                ->descriptionIcon('heroicon-o-exclamation-circle')
+                ->visible(fn () => auth()->user()?->canHandleCases() ?? false),
 
             Stat::make('Total Security Tips', SecurityTip::count())
                 ->label('الارشادات التوعوية')

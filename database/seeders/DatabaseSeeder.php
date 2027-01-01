@@ -15,7 +15,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SecurityCategorySeeder::class
            // SecurityTipSeeder::class
-            //IncidentReportSeeder::class,
 
 //            UserSeeder::class
         ]);

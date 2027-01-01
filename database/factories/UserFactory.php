@@ -2,12 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -30,6 +32,31 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->role(UserRole::Admin);
+    }
+
+    public function responder(): static
+    {
+        return $this->role(UserRole::Responder);
+    }
+
+    public function editor(): static
+    {
+        return $this->role(UserRole::Editor);
+    }
+
+    public function learner(): static
+    {
+        return $this->role(UserRole::Learner);
+    }
+
+    private function role(UserRole $role): static
+    {
+        return $this->state(['role' => $role]);
     }
 
     /**

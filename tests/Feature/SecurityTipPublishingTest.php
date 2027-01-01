@@ -22,7 +22,7 @@ class SecurityTipPublishingTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->editor()->create());
     }
 
     private function tip(string $slug, bool $published): SecurityTip

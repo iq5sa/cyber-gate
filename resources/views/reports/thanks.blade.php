@@ -10,8 +10,10 @@
                 <p>شكرًا لتواصلك معنا. تم تسجيل البلاغ وسيتم معالجته من قبل فريق الاستجابة.</p>
                 @if (session('reference'))
                     <p class="reference">رقم المرجع الخاص بك: <strong>{{ session('reference') }}</strong></p>
+                    <p>احتفظ بهذا الرقم، فستحتاجه مع بريدك الإلكتروني لمتابعة حالة البلاغ.</p>
                 @endif
                 <div class="hero-actions">
+                    <a href="{{ route('reports.status') }}" class="btn btn-line">متابعة البلاغ</a>
                     <a href="{{ route('home') }}" class="btn btn-main">العودة إلى الصفحة الرئيسية</a>
                 </div>
             </div>

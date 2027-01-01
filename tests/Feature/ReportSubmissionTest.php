@@ -49,7 +49,7 @@ class ReportSubmissionTest extends TestCase
         $download = route('reports.attachments.download', $attachment);
         $this->get($download)->assertRedirect();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->responder()->create());
         $this->get($download)->assertOk()->assertDownload('evidence.pdf');
         $this->get('/admin/reports')->assertOk()->assertSee($report->reference);
         $this->get("/admin/reports/$report->id")->assertOk()->assertSee('evidence.pdf');

@@ -26,7 +26,15 @@ return [
         "password" => "كلمة المرور",
         "email_verified_at" => "تم التحقق بتاريخ",
         "created_at" => "تم إنشاؤه في",
+        "role" => "الدور",
 
+    ],
+
+    "roles" => [
+        "admin" => "مدير النظام",
+        "responder" => "مستجيب للحوادث",
+        "editor" => "محرر محتوى",
+        "learner" => "متعلم",
     ],
 
     "legislations"=>[
@@ -36,11 +44,6 @@ return [
         "input_description"=>"وصف الملف",
         "pdf_input"=>"ملف اللوائح والتشريعات"
 
-    ],
-
-    "incident_reports"=>[
-        "label" => "بلاغ حادث أمني",
-        "plural_label" => "بلاغات الحوادث الأمنية",
     ],
 
     "reports"=>[

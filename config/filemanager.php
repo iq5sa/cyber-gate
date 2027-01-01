@@ -271,13 +271,13 @@ return [
         // Permission names to check (uses user->can() method)
         // Set to null to skip permission check and just require authentication
         'permissions' => [
-            'view_any' => null,    // Access file manager page
-            'view' => null,        // View/preview files
-            'create' => null,      // Upload files, create folders
-            'update' => null,      // Rename, move items
-            'delete' => null,      // Delete items
-            'delete_any' => null,  // Bulk delete
-            'download' => null,    // Download files
+            'view_any' => 'manage-files',    // Access file manager page
+            'view' => 'manage-files',        // View/preview files
+            'create' => 'manage-files',      // Upload files, create folders
+            'update' => 'manage-files',      // Rename, move items
+            'delete' => 'manage-files',      // Delete items
+            'delete_any' => 'manage-files',  // Bulk delete
+            'download' => 'manage-files',    // Download files
         ],
 
         // The policy class to use (can be overridden with custom implementation)

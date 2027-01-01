@@ -25,6 +25,11 @@
                     <a href="tel:+9647704427066"><bdi dir="ltr">+964 770 442 7066</bdi></a><br>
                     <a href="tel:+9647809180637"><bdi dir="ltr">+964 780 918 0637</bdi></a>
                 </div>
+                <div class="channel">
+                    <h2><i class="fas fa-search" aria-hidden="true"></i>لديك بلاغ سابق؟</h2>
+                    <p>تابع حالته برقم المرجع وبريدك الإلكتروني.</p>
+                    <a href="{{ route('reports.status') }}">متابعة بلاغ</a>
+                </div>
             </aside>
         </div>
     </section>

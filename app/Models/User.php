@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements FilamentUser
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -23,6 +25,11 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'password',
+    ];
+
+    /** New accounts are learners. The role is deliberately not mass assignable. */
+    protected $attributes = [
+        'role' => 'learner',
     ];
 
     /**
@@ -45,12 +52,27 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    public function canHandleCases(): bool
+    {
+        return in_array($this->role, UserRole::caseHandlers(), true);
+    }
+
+    public function canManageContent(): bool
+    {
+        return in_array($this->role, [UserRole::Admin, UserRole::Editor], true);
+    }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return $this->canHandleCases() || $this->canManageContent();
     }
 }

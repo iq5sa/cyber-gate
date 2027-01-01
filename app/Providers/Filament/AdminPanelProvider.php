@@ -10,6 +10,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -55,10 +56,13 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
 
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                fn () => auth()->user()?->can('manage-files') ? view('filemanager::components.panel-sidebar') : '',
+            )
             ->plugins([
                 FileManagerPlugin::make()
-                    // Panel sidebar (in Filament navigation)
-                    ->panelSidebar()
+                    // The panel sidebar is added by the render hook below, for admins only
 //                    ->panelSidebarRootLabel('All Files')
 //                    ->panelSidebarHeading('Folders')
 

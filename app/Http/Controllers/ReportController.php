@@ -7,6 +7,7 @@ use App\Mail\NewReportAlert;
 use App\Models\Report;
 use App\Models\ReportAttachment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -56,7 +57,6 @@ class ReportController extends Controller
                 'agree_policy'   => $agreePolicy,
 
                 'reference'      => $reference,
-                'status'         => 'pending',
             ]);
 
             // Evidence may be sensitive, so it goes to the private disk
@@ -105,6 +105,8 @@ class ReportController extends Controller
 
     public function downloadAttachment(ReportAttachment $attachment): StreamedResponse
     {
+        Gate::authorize('view', $attachment->report);
+
         abort_unless(Storage::disk('local')->exists($attachment->path), 404);
 
         return Storage::disk('local')->download($attachment->path, $attachment->original_name);
