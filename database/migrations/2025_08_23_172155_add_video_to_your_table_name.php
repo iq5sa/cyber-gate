@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // The create migration now includes this column, so fresh databases already have it
+        if (Schema::hasColumn('security_tips', 'video_path')) {
+            return;
+        }
+
         Schema::table('security_tips', function (Blueprint $table) {
             $table->string('video_path')->nullable()->after('image');
         });

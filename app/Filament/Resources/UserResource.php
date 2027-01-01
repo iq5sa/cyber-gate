@@ -3,27 +3,27 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
-use App\Filament\Resources\UserResource\RelationManagers;
+use App\Enums\UserRole;
 use App\Models\User;
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms;
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-users';
 
     public static function getLabel(): ?string
     {
@@ -40,9 +40,9 @@ class UserResource extends Resource
         return __("dashboard.users.plural_label");
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             TextInput::make('name')
                 ->required()
                 ->maxLength(100)->label(__("dashboard.users.name")),
@@ -58,8 +58,17 @@ class UserResource extends Resource
                 ->dehydrateStateUsing(fn ($state) => !empty($state) ? Hash::make($state) : null)
                 ->dehydrated(fn ($state) => filled($state))
                 ->maxLength(255)
-                ->required(fn (string $context): bool => $context === 'create'),
+                ->required(fn (string $operation): bool => $operation === 'create'),
 
+
+            // Locked on your own account, so an admin can't lock everyone out
+            Select::make('role')
+                ->label(__('dashboard.users.role'))
+                ->options(UserRole::class)
+                ->default(UserRole::Learner)
+                ->selectablePlaceholder(false)
+                ->required()
+                ->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
 
 //            DateTimePicker::make('email_verified_at')
 //                ->label('Email Verified At')
@@ -76,17 +85,20 @@ class UserResource extends Resource
         return $table->columns([
             TextColumn::make('name')->searchable()->label(__("dashboard.users.name")),
             TextColumn::make('email')->searchable()->label(__("dashboard.users.email")),
+            TextColumn::make('role')->badge()->label(__("dashboard.users.role")),
             TextColumn::make('email_verified_at')->searchable()->label(__("dashboard.users.email_verified_at")),
             TextColumn::make('created_at')->searchable()->label(__("dashboard.users.created_at"))->since(),
 //            DateTimePicker::make('email_verified_at'),
 //            DateTimePicker::make('created_at'),
         ])
-            ->actions([
-//                EditAction::make(),
-//                DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()->authorizeIndividualRecords('delete')
+                ])
             ]);
     }
 

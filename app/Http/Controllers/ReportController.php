@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreReportRequest;
+use App\Mail\NewReportAlert;
 use App\Models\Report;
 use App\Models\ReportAttachment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -52,40 +57,59 @@ class ReportController extends Controller
                 'agree_policy'   => $agreePolicy,
 
                 'reference'      => $reference,
-                'status'         => 'pending',
             ]);
 
-            // Attach uploaded files (IDs or paths)
-            $attachments = $data['attachments'] ?? [];
-            $uploadToken = $data['upload_token'] ?? null;
+            // Evidence may be sensitive, so it goes to the private disk
+            foreach ($request->file('attachments', []) as $file) {
+                $path = $file->store("reports/$report->id", 'local');
 
-            // Attach by provided IDs/paths
-            foreach ($attachments as $att) {
-                $attachment = is_numeric($att)
-                    ? ReportAttachment::find($att)
-                    : ReportAttachment::where('path', $att)->orWhere('filename', $att)->first();
-
-                if ($attachment && !$attachment->report_id) {
-                    $this->moveAttachmentToReport($attachment, $report->id);
-                }
+                $report->attachments()->create([
+                    'original_name' => $file->getClientOriginalName(),
+                    'filename'      => basename($path),
+                    'mime_type'     => $file->getMimeType(),
+                    'size'          => $file->getSize(),
+                    'path'          => $path,
+                ]);
             }
 
-            // Handle orphan attachments by upload token
-            if ($uploadToken) {
-                ReportAttachment::where('upload_token', $uploadToken)
-                    ->whereNull('report_id')
-                    ->get()
-                    ->each(fn(ReportAttachment $att) => $this->moveAttachmentToReport($att, $report->id));
-            }
+            $this->alertStaff($report);
 
             return redirect()->route('reports.thanks')->with('reference', $reference);
         });
+    }
+
+    /**
+     * Queue the staff alert once the report is committed. A mail problem
+     * must never cost the reporter their submission.
+     */
+    protected function alertStaff(Report $report): void
+    {
+        $recipients = config('reports.alert_emails');
+
+        if (! $recipients) {
+            Log::warning("No REPORT_ALERT_EMAILS set, nobody was alerted about report $report->reference.");
+
+            return;
+        }
+
+        DB::afterCommit(fn () => rescue(
+            fn () => Mail::to($recipients)->send(new NewReportAlert($report))
+        ));
     }
 
     public function show(Report $report): View
     {
         $report->load('attachments');
         return view('reports.show', compact('report'));
+    }
+
+    public function downloadAttachment(ReportAttachment $attachment): StreamedResponse
+    {
+        Gate::authorize('view', $attachment->report);
+
+        abort_unless(Storage::disk('local')->exists($attachment->path), 404);
+
+        return Storage::disk('local')->download($attachment->path, $attachment->original_name);
     }
 
     /**
@@ -106,24 +130,5 @@ class ReportController extends Controller
         if (is_bool($value)) return $value;
         $trueValues = ['نعم', 'yes', 'true', '1', 'on', 'y'];
         return in_array(mb_strtolower((string)$value), array_map('mb_strtolower', $trueValues), true);
-    }
-
-    /**
-     * Move an uploaded attachment to the report folder and associate it.
-     */
-    protected function moveAttachmentToReport(ReportAttachment $attachment, int $reportId): void
-    {
-        $oldPath = $attachment->path;
-        $newDir = "reports/$reportId";
-        $newPath = "$newDir/$attachment->filename";
-
-        if (Storage::disk('public')->exists($oldPath)) {
-            Storage::disk('public')->move($oldPath, $newPath);
-            $attachment->path = $newPath;
-        }
-
-        $attachment->report_id = $reportId;
-        $attachment->upload_token = null;
-        $attachment->save();
     }
 }

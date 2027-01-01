@@ -1,84 +1,36 @@
-@extends("layouts.app")
-@section("content")
-<main class="main-area fix">
+@extends('layouts.app')
+@section('title', 'اللوائح والتشريعات')
 
-    <!-- breadcrumb-area -->
-    <section class="breadcrumb-area">
-        <div class="breadcrumb-bg" data-background="assets/img/bg/breadcrumb_bg.png"></div>
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-xl-10">
-                    <div class="breadcrumb-content text-center">
-                        <h3 class="title">اللوائح والتشريعات</h3>
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">اللوائح والتشريعات</li>
-                            </ol>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb-area-end -->
+@section('content')
+    <main>
+        <x-page-head title="اللوائح والتشريعات" lead="القوانين والأنظمة والتعليمات المتعلقة بالأمن السيبراني، متاحة للعرض والتحميل."/>
 
-  <!-- legislations-table -->
-<section class="py-5">
-    <div class="container">
-        <div class="text-center mb-4">
-            <p class="text-muted">لعرض وتحميل القوانين والأنظمة والتعليمات، يرجى الاختيار من القائمة أدناه.</p>
-        </div>
-         <div class="row">
-            <div class="col-md-12">
-                <div class="table-responsive">
-                    <table class="table table-dark table-bordered text-center align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>اسم الملف</th>
-                                <th>النوع</th>
-                                <th>الحجم</th>
-                                <th>عرض وتحميل</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($items as $item)
-                            <tr>
-                                <td>{{ $item->title }}</td>
-                                <td><i class="fas fa-file-pdf"></i> PDF</td>
-                                <td>{{ $item->file_size ?? 'غير معروف' }}</td>
-                                <td>
-                                    <a href="{{ asset('storage/'.$item->pdf_path) }}" target="_blank">
-                                        <i class="fas fa-download"></i> تحميل
-                                    </a>
-                                </td>
-                            </tr>
+        <section class="section">
+            <div class="container">
+                @if ($items->isEmpty())
+                    <p class="empty">لا توجد ملفات منشورة حاليًا.</p>
+                @else
+                    <ul class="docs">
+                        @foreach ($items as $item)
+                            @php($title = trim($item->title))
+                            <li class="doc">
+                                <span class="icon-star" aria-hidden="true"><i class="fas fa-file-pdf"></i></span>
+                                <div>
+                                    <h2>{{ $title }}</h2>
+                                    @if (trim($item->description ?? '') !== '' && trim($item->description) !== $title)
+                                        <p class="doc-text">{{ $item->description }}</p>
+                                    @endif
+                                    <span class="doc-meta">ملف PDF @if ($item->file_size) بحجم <bdi>{{ $item->file_size }}</bdi> @endif</span>
+                                </div>
+                                <div class="doc-actions">
+                                    <a class="btn btn-line btn-small" href="{{ asset('storage/'.$item->pdf_path) }}" target="_blank" rel="noopener" aria-label="عرض {{ $title }}">عرض</a>
+                                    <a class="btn btn-main btn-small" href="{{ asset('storage/'.$item->pdf_path) }}" download aria-label="تحميل {{ $title }}">تحميل</a>
+                                </div>
+                            </li>
                         @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                    </ul>
+                @endif
             </div>
-
-
-
-
-        </div>
-    </div>
-</section>
-<!-- legislations-table-end -->
-
-
-</main>
-
-
-
-
-@endsection
-
-@section("js")
-
-@endsection
-
-@section("css")
-
+        </section>
+    </main>
 @endsection

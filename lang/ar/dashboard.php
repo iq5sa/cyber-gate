@@ -26,7 +26,15 @@ return [
         "password" => "كلمة المرور",
         "email_verified_at" => "تم التحقق بتاريخ",
         "created_at" => "تم إنشاؤه في",
+        "role" => "الدور",
 
+    ],
+
+    "roles" => [
+        "admin" => "مدير النظام",
+        "responder" => "مستجيب للحوادث",
+        "editor" => "محرر محتوى",
+        "learner" => "متعلم",
     ],
 
     "legislations"=>[
@@ -38,9 +46,16 @@ return [
 
     ],
 
-    "incident_reports"=>[
-        "label" => "تقرير حادث مستلم",
-        "plural_label" => "تقارير الحوادث المستلمة",
+    "reports"=>[
+        "label" => "بلاغ من الموقع",
+        "plural_label" => "بلاغات الموقع",
+    ],
+
+    "faqs"=>[
+        "label"=>"سؤال شائع (FAQ)",
+        "plural_label"=>"الأسئلة الشائعة (FAQ)"
     ]
+
+
 
 ];

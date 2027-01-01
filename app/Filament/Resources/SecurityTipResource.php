@@ -4,32 +4,33 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\SecurityTipResource\Pages;
 use App\Models\SecurityTip;
-
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\MarkdownEditor;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Components\Split;
-use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
-use Filament\Forms\Form;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
-
 
 class SecurityTipResource extends Resource
 {
     protected static ?string $model = SecurityTip::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-film';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-film';
 
     public static function getNavigationLabel(): string
     {
@@ -46,11 +47,10 @@ class SecurityTipResource extends Resource
         return __('dashboard.navigation.tips');
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-
+        return $schema
+            ->components([
                 Section::make('التفاصيل الأساسية')
                     ->collapsible()
                     ->description('ادخل التفاصيل الأساسية لهذا المحتوى.')
@@ -60,40 +60,38 @@ class SecurityTipResource extends Resource
                                 TextInput::make('title')
                                     ->label('العنوان')
                                     ->required()
-                                    ->reactive()
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state)))
+                                    ->maxLength(255)
+                                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state ?? '')))
                                     ->columnSpanFull(),
 
                                 TextInput::make('slug')
                                     ->label('الرابط (Slug)')
                                     ->required()
                                     ->helperText('يمكن تعديل الرابط يدوياً إذا رغبت.')
+                                    ->maxLength(255)
                                     ->columnSpanFull(),
                             ]),
-                    ])->columnSpan(1),
+                    ])
+                    ->columnSpan(1),
 
                 Section::make('حالة وتاريخ النشر')
                     ->collapsible()
                     ->schema([
-                        ToggleButtons::make('status')->label('اختر حالة النشر')
+                        ToggleButtons::make('is_published')
+                            ->label('اختر حالة النشر')
                             ->inline()
-                            ->options([
-                                'draft' => 'مسودة',
-                                'published' => 'نشر',
-                                'archived' => 'ارشفة',
-                            ])->colors([
-                                'draft' => 'info',
-                                'published' => 'success',
-                                'archived' => 'warning',
+                            ->boolean('نشر', 'مسودة')
+                            ->colors([
+                                0 => 'info',
+                                1 => 'success',
                             ])
                             ->icons([
-                                'draft' => 'heroicon-o-pencil',
-                                'published' => 'heroicon-o-check-circle',
-                                'archived' => 'heroicon-o-archive-box',
+                                0 => 'heroicon-o-pencil',
+                                1 => 'heroicon-o-check-circle',
                             ])
-                            ->required()
-                            ,
+                            ->default(false)
+                            ->required(),
 
                         DateTimePicker::make('published_at')
                             ->native(false)
@@ -101,84 +99,95 @@ class SecurityTipResource extends Resource
                             ->default(now())
                             ->helperText('يمكنك تعديل تاريخ إنشاء المحتوى إذا رغبت.')
                             ->columnSpanFull(),
-                    ])->grow()->columnSpan(1),
+                    ])
+                    ->grow()
+                    ->columnSpan(1),
 
+                //Posters section
+                Section::make('الصورة الرئيسية والفيديو')
+                    ->description('قم برفع الصورة الرئيسية والفيديو.')
+                    ->schema([
+                        Grid::make([
+                            'default' => 1,
+                            'lg' => 2,
+                        ])
+                            ->schema([
+                                FileUpload::make('image')
+                                    ->label('الصورة الرئيسة')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->imageAspectRatio('4:3')
+                                    ->imagePreviewHeight('240')
+                                    ->disk('public')
+                                    ->directory('images')
+                                    ->preserveFilenames()
+                                    ->maxSize(5120)
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->helperText('رفع JPG، PNG، WEBP بنسبة 4:3. الحجم الأقصى: 5 ميغابايت.')
+                                    ->required()
+                                    ->openable()
+                                    ->downloadable()
+                                    ->previewable()
+                                    ->visibility('public'),
+
+                                FileUpload::make('video_path')
+                                    ->label('ملف الفيديو')
+                                    ->disk('public')
+                                    ->directory('videos')
+                                    ->acceptedFileTypes(['video/mp4', 'video/ogg', 'video/webm'])
+                                    ->maxSize(2048000)
+                                    ->helperText('رفع MP4، OGG، WEBM. الحجم الأقصى: 2 جيجابايت.')
+                                    ->openable()
+                                    ->downloadable()
+                                    ->previewable()
+                                    ->visibility('public'),
+                            ])
+                            ->columnSpanFull(),
+                    ])
+                    ->columnSpanFull(),
+
+                //Content section
                 Section::make('المحتوى التفصيلي')
                     ->collapsible()
                     ->description('اكتب المحتوى الكامل مع معاينة قبل النشر.')
                     ->schema([
                         Tabs::make('Content')
                             ->tabs([
-                                Tabs\Tab::make('Write')
+                                Tab::make('Write')
                                     ->label('المحتوى')
                                     ->schema([
                                         MarkdownEditor::make('content')
-                                            ->label('')
-                                            ->reactive() // <-- make it live so placeholder updates
-                                            ->required(),
+                                            ->hiddenLabel()
+                                            ->live()
+                                            ->minHeight('24rem')
+                                            ->required()
+                                            ->columnSpanFull(),
                                     ]),
-                                Tabs\Tab::make('Preview')
+                                Tab::make('Preview')
                                     ->label('معاينة')
                                     ->schema([
-                                        Placeholder::make('preview')
-                                            ->label('')
-                                            ->content(function (GET $get){
-                                                $html = Str::markdown($get('content') ?? '');
-                                                return new HtmlString("
-                                                    <div class='prose prose-neutral max-w-none'>
-                                                        {$html}
-                                                    </div>
-                                                ");
-                                        })
-                                            ->columnSpan('full'),
-
+                                        TextEntry::make('preview')
+                                            ->hiddenLabel()
+                                            ->state(fn (Get $get): ?string => filled(trim((string) $get('content'))) ? $get('content') : null)
+                                            ->markdown()
+                                            ->prose()
+                                            ->placeholder('لا توجد معاينة حتى الآن. ابدأ بكتابة المحتوى في تبويب المحتوى.')
+                                            ->extraAttributes([
+                                                'dir' => 'rtl',
+                                                'class' => 'rounded-xl bg-white p-6 ring-1 ring-gray-950/5',
+                                            ])
+                                            ->columnSpanFull(),
                                     ]),
-                            ]),
-
-//                        Split::make([
-//                            MarkdownEditor::make('content')
-//                                ->label('المحتوى')
-//                                ->required()
-//                                ->columnSpan(1)
-//                                ->helperText('أدوات تنسيق Markdown متاحة.'),
-//                        ])->columnSpan(1),
-                    ]),
+                            ])
+                            ->columnSpanFull(),
+                    ])
+                    ->columnSpanFull(),
 
 
-                // --- Media Section ---
-                Section::make('الصورة الرئيسية والفيديو')
-                    ->description('قم برفع الصورة الرئيسية والفيديو.')
-                    ->schema([
-                        Split::make([
-                            FileUpload::make('image')
-                                ->label('الصورة الرئيسة')
-                                ->image()
-                                ->imageEditor()
-                                ->imageCropAspectRatio('4:3')
-                                ->directory('images')
-                                ->preserveFilenames()
-                                ->maxSize(10240)
-                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                                ->helperText('رفع JPG، PNG، WEBP. الحجم الأقصى: 5 ميغابايت')
-                                ->required()
-                                ->downloadable()
-                                ->visibility('public'),
-
-                            FileUpload::make('video_path')
-                                ->label('ملف الفيديو')
-                                ->acceptedFileTypes(['video/mp4', 'video/ogg', 'video/webm'])
-                                ->maxSize(2048000)
-                                ->directory('videos')
-                                ->visibility('public')
-                                ->downloadable()
-                                ->previewable()
-                                ->helperText('رفع MP4، OGG، WEBM. الحجم الأقصى: 2 جيجابايت'),
-                        ])->columnSpanFull(),
-
-
-                    ]),
-
-
+            ])
+            ->columns([
+                'default' => 1,
+                'xl' => 2,
             ]);
     }
 
@@ -193,11 +202,13 @@ class SecurityTipResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
             ]);
     }
 
