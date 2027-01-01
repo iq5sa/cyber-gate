@@ -196,6 +196,13 @@ class LearnerCoursesTest extends TestCase
         $this->assertSame(100, $enrollment->refresh()->progress);
         $this->assertTrue($enrollment->is_completed); // no exam, so the lessons are enough
         $this->assertNotNull($enrollment->completed_at);
+
+        // A lesson added later does not pull a finished course back under 100%
+        $third = $this->lesson('Three', ['order' => 3]);
+        $this->lesson('Four', ['order' => 4]);
+        $this->post(route('courses.lessons.complete', [$this->course, $third]));
+        $this->assertSame(100, $enrollment->refresh()->progress);
+        $this->assertTrue($enrollment->is_completed);
     }
 
     public function test_exam_opens_after_all_lessons(): void

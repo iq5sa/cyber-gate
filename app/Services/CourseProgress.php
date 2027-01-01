@@ -41,7 +41,11 @@ class CourseProgress
             || (($total > 0 || $exam) && $done >= $total && $examPassed);
 
         $enrollment->update([
-            'progress' => $total > 0 ? intdiv($done * 100, $total) : ($completed ? 100 : 0),
+            'progress' => match (true) {
+                (bool) $completed => 100,
+                $total > 0 => intdiv($done * 100, $total),
+                default => 0,
+            },
             'is_completed' => $completed,
             'completed_at' => $completed ? ($enrollment->completed_at ?? now()) : null,
         ]);
