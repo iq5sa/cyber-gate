@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\FrontendController;
+use App\Http\Controllers\ReportController;
+use Filament\Http\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [FrontendController::class, 'home'])->name('home');
@@ -11,5 +13,14 @@ Route::get('/security-tips', [FrontendController::class, 'securityTips'])->name(
 Route::get('/security-tips/{slug}', [FrontendController::class, 'showTip'])->name('show_tip');
 
 Route::get('/report-incident', [FrontendController::class, 'reportIncident'])->name('report_incident');
+Route::post('/report-incident', [ReportController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('reports.store');
+Route::view('/report-incident/thanks', 'reports.thanks')->name('reports.thanks');
+
+// Report evidence is private: only signed-in staff can download it
+Route::get('/admin/report-attachments/{attachment}', [ReportController::class, 'downloadAttachment'])
+    ->middleware(['panel:admin', Authenticate::class])
+    ->name('reports.attachments.download');
 
 Route::get('/get-help', [FrontendController::class, 'faq'])->name('get_help');

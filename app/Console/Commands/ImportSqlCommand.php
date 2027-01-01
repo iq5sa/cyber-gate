@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Exception;
 use Illuminate\Console\Command;
 
 class ImportSqlCommand extends Command
@@ -23,7 +24,7 @@ class ImportSqlCommand extends Command
     /**
      * Execute the console command.
      */
-    
+
     public function handle()
     {
         $path = $this->argument('path');
@@ -39,7 +40,7 @@ class ImportSqlCommand extends Command
             DB::unprepared(file_get_contents($path));
             $this->info("✅ SQL imported successfully.");
             return Command::SUCCESS;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("❌ Failed to import SQL: " . $e->getMessage());
             return Command::FAILURE;
         }

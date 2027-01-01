@@ -4,7 +4,9 @@ namespace App\Filament\Widgets;
 
 use App\Models\Legislation;
 use App\Models\IncidentReport;
+use App\Models\Report;
 use App\Models\SecurityTip;
+use App\Models\User;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Card;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -19,7 +21,7 @@ class DashboardStats extends BaseWidget
                 ->description('عدد اللوائح والتشريعات')
                 ->descriptionIcon('heroicon-o-document-text'),
 
-            Stat::make('Total Incident Reports', IncidentReport::count())
+            Stat::make('Total Incident Reports', IncidentReport::count() + Report::count())
                 ->label('الحوادث السيبرانية')
                 ->description('عدد تقارير الحوادث')
                 ->descriptionIcon('heroicon-o-exclamation-circle'),
@@ -41,7 +43,7 @@ class DashboardStats extends BaseWidget
                 ->descriptionIcon('heroicon-o-x-circle')
                 ->color('danger'),
 
-            Stat::make('Unpublished Security Tips', SecurityTip::where('is_published', 0)->count())
+            Stat::make('Total Users', User::count())
                 ->description('عدد المستخدمين في لوحة التحكم')
                 ->label('المستخدمين')
                 ->descriptionIcon('heroicon-o-users')

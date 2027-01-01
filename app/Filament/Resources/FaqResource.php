@@ -3,15 +3,18 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\FaqResource\Pages;
-use App\Filament\Resources\FaqResource\RelationManagers;
 use App\Models\Faq;
-use Filament\Forms;
-use Filament\Forms\Form;
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class FaqResource extends Resource
 {
@@ -33,20 +36,19 @@ class FaqResource extends Resource
         return __("dashboard.faqs.label");
     }
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('question')
+        return $schema
+            ->components([
+                TextInput::make('question')
                     ->required()
-                ->label("السؤال")
-                ,
-                Forms\Components\Textarea::make('answer')
+                    ->label("السؤال"),
+                Textarea::make('answer')
                     ->required()
                     ->label("الجواب"),
-                Forms\Components\Toggle::make('is_active')
+                Toggle::make('is_active')
                     ->label('هل يظهر هذا السؤال؟')
                     ->helperText('عند التفعيل سيظهر السؤال في صفحة الأسئلة الشائعة'),
             ]);
@@ -76,13 +78,13 @@ class FaqResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()
+                ])
             ]);
     }
 

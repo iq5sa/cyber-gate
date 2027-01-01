@@ -3,14 +3,18 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\LegislationResource\Pages;
-use App\Filament\Resources\LegislationResource\RelationManagers;
 use App\Models\Legislation;
-use Filament\Forms;
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Form;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Actions\EditAction;
 
 
 class LegislationResource extends Resource
@@ -31,15 +35,15 @@ class LegislationResource extends Resource
         return __("dashboard.legislations.label");
     }
 
-    protected static ?string $navigationIcon = 'heroicon-o-book-open';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-book-open';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
 
-                Forms\Components\TextInput::make('title')->label(__('dashboard.legislations.input_title'))->required(),
-                Forms\Components\Textarea::make('description')->label(__('dashboard.legislations.input_description')),
+                TextInput::make('title')->label(__('dashboard.legislations.input_title'))->required(),
+                Textarea::make('description')->label(__('dashboard.legislations.input_description')),
                 FileUpload::make('pdf_path')->label(__('dashboard.legislations.pdf_input'))
                     ->hint(" ملف PDF")
                     ->acceptedFileTypes(['application/pdf'])
@@ -62,13 +66,13 @@ class LegislationResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()
+                ])
             ]);
     }
 

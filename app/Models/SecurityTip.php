@@ -21,7 +21,6 @@ class SecurityTip extends Model
         "category_id",
         "is_published",
         "published_at",
-        "status"
     ];
     public function category(): BelongsTo
     {

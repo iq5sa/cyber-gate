@@ -2,7 +2,7 @@
 
 namespace App\Providers\Filament;
 
-use Filament\FontProviders\GoogleFontProvider;
+use App\Filament\Widgets\DashboardStats;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,7 +10,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -18,6 +17,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use MWGuerra\FileManager\FileManagerPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -28,8 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->font("Cairo", GoogleFontProvider::class)
-
+            ->font("Noto Sans Arabic")
 
             ->colors([
                 'primary' => "#3657CD",
@@ -42,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
-                \App\Filament\Widgets\DashboardStats::class,
+                DashboardStats::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -56,6 +55,40 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
 
+            ->plugins([
+                FileManagerPlugin::make()
+                    // Panel sidebar (in Filament navigation)
+                    ->panelSidebar()
+//                    ->panelSidebarRootLabel('All Files')
+//                    ->panelSidebarHeading('Folders')
+
+                    // File Manager page (database mode)
+                    ->fileManager()
+                    ->fileManagerPageSidebar()
+                    ->fileManagerSidebarRootLabel('Root')
+                    ->fileManagerSidebarHeading('Folders')
+                    ->fileManagerNavigation(
+                        icon: 'heroicon-o-folder',
+                        label: 'Files',
+                        sort: 1,
+                        group: 'Content'
+                    )
+
+                    // File System page (storage mode, read-only)
+                    ->fileSystem()
+                    ->fileSystemPageSidebar()
+                    ->fileSystemSidebarRootLabel('Storage Root')
+                    ->fileSystemSidebarHeading('Directories')
+                    ->fileSystemNavigation(
+                        icon: 'heroicon-o-server-stack',
+                        label: 'Storage',
+                        sort: 2,
+                        group: 'Content'
+                    )
+
+                    // Disable demo page
+                    ->withoutSchemaExample(),
+            ])
             ->authMiddleware([
                 Authenticate::class,
             ]);

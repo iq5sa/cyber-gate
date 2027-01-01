@@ -62,7 +62,7 @@ class StoreReportRequest extends FormRequest
             'agreePolicy'   => 'required|accepted',
 
             // Validate attachments as an array and individual files
-            'attachments'       => 'nullable|array',
+            'attachments'       => 'nullable|array|max:5',
             'attachments.*'     => 'file|mimes:jpg,jpeg,png,webp,pdf|max:20480',
         ];
     }
@@ -85,6 +85,7 @@ class StoreReportRequest extends FormRequest
             'agreePolicy.accepted' => 'يجب الموافقة على السياسة.',
 
             'attachments.array' => 'خطأ في تحميل المرفقات.',
+            'attachments.max' => 'يمكن إرفاق 5 ملفات كحد أقصى.',
             'attachments.*.mimes' => 'نوع الملف غير مدعوم. (JPG, PNG, WEBP, PDF)',
             'attachments.*.max' => 'حجم الملف كبير جدًا (الحد الأقصى 20 ميغابايت).',
         ];

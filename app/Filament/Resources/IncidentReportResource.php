@@ -3,21 +3,17 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\IncidentReportResource\Pages;
-use App\Filament\Resources\IncidentReportResource\RelationManagers;
 use App\Models\IncidentReport;
-use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class IncidentReportResource extends Resource
 {
@@ -38,11 +34,11 @@ class IncidentReportResource extends Resource
         return __("dashboard.incident_reports.label");
     }
 
-    protected static ?string $navigationIcon = 'heroicon-o-flag';
+    protected static string|null|\BackedEnum $navigationIcon = 'heroicon-o-flag';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             TextInput::make('name')->required()->label('الاسم'),
             TextInput::make('email')->email()->required()->label('البريد الإلكتروني'),
 

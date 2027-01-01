@@ -43,6 +43,11 @@ return [
         "plural_label" => "بلاغات الحوادث الأمنية",
     ],
 
+    "reports"=>[
+        "label" => "بلاغ من الموقع",
+        "plural_label" => "بلاغات الموقع",
+    ],
+
     "faqs"=>[
         "label"=>"سؤال شائع (FAQ)",
         "plural_label"=>"الأسئلة الشائعة (FAQ)"

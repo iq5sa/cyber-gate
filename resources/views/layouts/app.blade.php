@@ -2,172 +2,91 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>بوابة الأمن السيبراني</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="{{asset('assets/img/favicon/favicon.ico')}}" type="image/x-icon">
+    <meta name="theme-color" content="#06191f">
+    <title>@hasSection('title')@yield('title') | @endif بوابة الأمن السيبراني</title>
+    <link rel="shortcut icon" href="{{ asset('assets/img/favicon/favicon.ico') }}" type="image/x-icon">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@700;800&display=swap">
+    <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.rtl.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome-all.min.css') }}">
 
-    <!-- CSS here -->
-    <link rel="stylesheet" href="{{asset('assets/css/bootstrap.rtl.min.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/animate.min.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/magnific-popup.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/fontawesome-all.min.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/odometer.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/flaticon.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/slick.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/default.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/style.css')}}">
-    <link rel="stylesheet" href="{{asset('assets/css/responsive.css')}}">
+    @yield('css')
 
-    <!-- dropzone-->
-    <script src="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone-min.js"></script>
-    <link href="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone.css" rel="stylesheet" type="text/css"/>
-
-    @yield("css")
-
-
+    <link rel="stylesheet" href="{{ asset('assets/css/site.css') }}?v={{ filemtime(public_path('assets/css/site.css')) }}">
 </head>
 <body>
-<!-- preloader -->
-<div id="preloader">
-    <div id="loading-center">
-        <div id="loading-center-absolute">
-            <div class="object" id="object_one"></div>
-            <div class="object" id="object_two"></div>
-            <div class="object" id="object_three"></div>
-        </div>
-    </div>
-</div>
-<!-- preloader-end -->
+<a class="skip-link" href="#content">تخطَّ إلى المحتوى</a>
 
-<!-- Scroll-top -->
-<button class="scroll-top scroll-to-target" data-target="html">
-    <i class="fas fa-angle-up"></i>
-</button>
-<!-- Scroll-top-end-->
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="القائمة الرئيسية">
+        <div class="container">
+            <a class="brand" href="{{ route('home') }}">
+                <img src="{{ asset('assets/img/logo/logo.png') }}" alt="" width="46" height="42">
+                <span>بوابة الأمن السيبراني</span>
+            </a>
 
-<!-- header-area -->
-<header>
-    <div id="sticky-header" class="menu-area transparent-header">
-        <div class="container custom-container">
-            <div class="row">
-                <nav class="navbar navbar-expand-lg py-3" dir="rtl">
-                    <div class="container">
+            <button class="menu-toggle d-lg-none" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false"
+                    aria-label="فتح القائمة وإغلاقها">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
 
-                        <!-- Logo on the right -->
-                        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-                            <img src="{{asset('assets/img/logo/logo.png')}}" alt="Logo" height="30">
-                            <span class="fw-bold">بوابة الأمن السيبراني</span>
-                        </a>
-
-                        <!-- Mobile toggle -->
-                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#mainNavbar">
-                            {{--                            <span class="navbar-toggler-icon"></span>--}}
-                            <i class="fas fa-bars"></i>
-                        </button>
-
-                        <!-- Centered nav links -->
-                        <div class="collapse navbar-collapse justify-content-center" id="mainNavbar">
-                            <ul class="navigation navbar-nav mb-2 mb-lg-0 gap-lg-4">
-                                <li class="nav-item">
-                                    <a class="nav-link active" aria-current="page" href="{{route('home')}}">الرئيسية</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{route('legislations')}}">اللوائح والتشريعات</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{route('security_tips')}}">الإرشادات التوعوية</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{route('report_incident')}}">ابلاغ عن حادث</a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{route('get_help')}}">الأسئلة الشائعة</a>
-                                </li>
-                            </ul>
-                        </div>
-
-                    </div>
-                </nav>
-
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="site-nav navbar-nav mx-auto">
+                    <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>الرئيسية</a></li>
+                    <li><a href="{{ route('legislations') }}" @if(request()->routeIs('legislations')) aria-current="page" @endif>اللوائح والتشريعات</a></li>
+                    <li><a href="{{ route('security_tips') }}" @if(request()->routeIs('security_tips', 'show_tip')) aria-current="page" @endif>الإرشادات التوعوية</a></li>
+                    <li><a href="{{ route('get_help') }}" @if(request()->routeIs('get_help')) aria-current="page" @endif>الأسئلة الشائعة</a></li>
+                </ul>
+                <a class="btn btn-main btn-small" href="{{ route('report_incident') }}">إبلاغ عن حادث</a>
             </div>
         </div>
-    </div>
-
-
+    </nav>
 </header>
-<!-- header-area-end -->
 
+<div id="content">
+    @yield('content')
+</div>
 
-@yield("content")
-
-<!-- footer-start -->
-<footer class="footer-area footer-bg" data-background="assets/img/bg/footer_bg.jpg">
+<footer class="site-footer">
     <div class="container">
-        <div class="footer-top-wrap">
-            <div class="row justify-content-between">
-                <div class="col-xl-3 col-lg-4 col-sm-6">
-                    <div class="footer-widget">
-                        <div class="footer-contact-info">
-                            <h4 class="number">بـوابة الامن السيبراني</h4>
-                            <p class="text-justify mt-3">منصة إلكترونية تابعة لوحدة الأمن السيبراني في العتبة العباسية
-                                المقدسة، تهدف إلى نشر السياسات العامة،
-                                تقديم التوعية والإرشادات، وتوفير استمارة للإبلاغ عن الحوادث السيبرانية.</p>
-
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-2 col-lg-3 col-md-6 col-sm-4 column-2">
-                    <div class="footer-widget">
-                        <h4 class="fw-title">روابط سريعة</h4>
-                        <ul class="footer-link">
-                            <li><a href="{{route('legislations')}}">اللوائح والتشريعات</a></li>
-                            <li><a href="{{route('security_tips')}}">الإرشادات التوعوية</a></li>
-                            <li><a href="{{route('report_incident')}}">ابلاغ عن حادث </a></li>
-                            <li><a href="{{route('get_help')}}">الأسئلة الشائعة</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="col-xxl-4 col-xl-3 col-lg-4 col-md-6 col-sm-7">
-                    <div class="footer-widget">
-                        <form action="#" class="newsletter-form">
-                            <div class="form-grp">
-                                <input type="email" required placeholder="البريد الالكتروني">
-                            </div>
-                            <button type="submit" class="btn">اشترك الان <span class="shape"></span></button>
-                            <p class="newsletter-alert"><span style="position: relative; right: -5px;">*</span>سوف يتم
-                                ارسال نصائح ارشادية الى بريدك الالكتروني</p>
-                        </form>
-                    </div>
-                </div>
+        <div class="row gy-5 justify-content-between">
+            <div class="col-lg-5">
+                <a class="brand" href="{{ route('home') }}">
+                    <img src="{{ asset('assets/img/logo/logo.png') }}" alt="" width="46" height="42">
+                    <span>بوابة الأمن السيبراني</span>
+                </a>
+                <p>منصة إلكترونية تابعة لوحدة الأمن السيبراني في العتبة العباسية المقدسة، تهدف إلى نشر السياسات العامة،
+                    تقديم التوعية والإرشادات، وتوفير استمارة للإبلاغ عن الحوادث السيبرانية.</p>
+            </div>
+            <div class="col-sm-5 col-lg-2">
+                <h2>روابط سريعة</h2>
+                <ul class="footer-links">
+                    <li><a href="{{ route('legislations') }}">اللوائح والتشريعات</a></li>
+                    <li><a href="{{ route('security_tips') }}">الإرشادات التوعوية</a></li>
+                    <li><a href="{{ route('report_incident') }}">إبلاغ عن حادث</a></li>
+                    <li><a href="{{ route('get_help') }}">الأسئلة الشائعة</a></li>
+                </ul>
+            </div>
+            <div class="col-sm-7 col-lg-4">
+                <h2>النشرة التوعوية</h2>
+                <p id="newsletterNote">سوف يتم إرسال نصائح إرشادية إلى بريدك الإلكتروني.</p>
+                <form action="#" class="newsletter">
+                    <input type="email" required class="form-control" placeholder="البريد الإلكتروني"
+                           aria-label="البريد الإلكتروني" aria-describedby="newsletterNote" autocomplete="email">
+                    <button type="submit" class="btn btn-line">اشترك الآن</button>
+                </form>
             </div>
         </div>
-        <div class="copyright-wrap">
-            <p class="copyright-text"> &copy; {{ now()->year }} وحدة الأمن السيبراني - العتبة العباسية المقدسة
-            </p>
-        </div>
+        <p class="copyright">&copy; {{ now()->year }} وحدة الأمن السيبراني - العتبة العباسية المقدسة</p>
     </div>
 </footer>
-<!-- footer-start-end -->
 
-
-<!-- JS here -->
-
-<script src="{{asset('assets/js/vendor/jquery-3.6.0.min.js')}}"></script>
-<script src="{{asset('assets/js/bootstrap.bundle.min.js')}}"></script>
-<script src="{{asset('assets/js/jquery.magnific-popup.min.js')}}"></script>
-<script src="{{asset('assets/js/jquery.odometer.min.js')}}"></script>
-<script src="{{asset('assets/js/jquery.appear.js')}}"></script>
-<script src="{{asset('assets/js/particles.min.js')}}"></script>
-<script src="{{asset('assets/js/slick.min.js')}}"></script>
-<script src="{{asset('assets/js/ajax-form.js')}}"></script>
-<script src="{{asset('assets/js/wow.min.js')}}"></script>
-<script src="{{asset('assets/js/main.js')}}"></script>
-
-@yield("js")
+<script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+@yield('js')
 </body>
 </html>

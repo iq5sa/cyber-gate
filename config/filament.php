@@ -1,5 +1,7 @@
 <?php
 
+use Filament\FontProviders\LocalFontProvider;
+
 return [
 
     /*
@@ -15,11 +17,11 @@ return [
     */
 
     'font' => [
-        'provider' => \Filament\FontProviders\LocalFontProvider::class,
+        'provider' => LocalFontProvider::class,
     ],
 
 
-    
+
     'broadcasting' => [
 
         // 'echo' => [
