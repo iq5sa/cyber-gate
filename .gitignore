@@ -29,7 +29,6 @@ Thumbs.db
 
 # Project rules: database dumps in the project root
 /*.sql
-composer.lock
 
 # Secrets: private keys, certificates and service credentials
 *.key
