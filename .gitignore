@@ -52,5 +52,6 @@ Thumbs.db
 *.dump
 *.bak
 
+/.claude/*
 # Local Claude Code settings
 /.claude/settings.local.json
