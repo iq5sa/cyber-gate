@@ -76,24 +76,20 @@ class SecurityTipResource extends Resource
                 Section::make('حالة وتاريخ النشر')
                     ->collapsible()
                     ->schema([
-                        ToggleButtons::make('status')->label('اختر حالة النشر')
+                        ToggleButtons::make('is_published')
+                            ->label('اختر حالة النشر')
                             ->inline()
-                            ->options([
-                                'draft' => 'مسودة',
-                                'published' => 'نشر',
-                                'archived' => 'ارشفة',
-                            ])->colors([
-                                'draft' => 'info',
-                                'published' => 'success',
-                                'archived' => 'warning',
+                            ->boolean('نشر', 'مسودة')
+                            ->colors([
+                                0 => 'info',
+                                1 => 'success',
                             ])
                             ->icons([
-                                'draft' => 'heroicon-o-pencil',
-                                'published' => 'heroicon-o-check-circle',
-                                'archived' => 'heroicon-o-archive-box',
+                                0 => 'heroicon-o-pencil',
+                                1 => 'heroicon-o-check-circle',
                             ])
-                            ->required()
-                            ,
+                            ->default(false)
+                            ->required(),
 
                         DateTimePicker::make('published_at')
                             ->native(false)
