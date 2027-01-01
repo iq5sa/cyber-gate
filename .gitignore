@@ -21,6 +21,10 @@
 /vendor
 Homestead.json
 Homestead.yaml
+.env.backup
+.env.production
+npm-debug.log
+yarn-error.log
 Thumbs.db
 
 # Project rules: database dumps in the project root
