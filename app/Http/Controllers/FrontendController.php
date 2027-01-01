@@ -53,12 +53,7 @@ class FrontendController extends Controller
         // Fetch only published tip by slug
         $tip = SecurityTip::where('slug', $slug)
             ->where('is_published', 1)
-            ->first();
-
-        // If not found or not published → 404
-        if (!$tip) {
-            return view("404");
-        }
+            ->firstOrFail();
 
         // Fetch published related tips (exclude current tip)
         $relatedTips = SecurityTip::where('is_published', 1)

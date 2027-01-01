@@ -68,6 +68,7 @@ class SecurityTipResource extends Resource
                                 TextInput::make('slug')
                                     ->label('الرابط (Slug)')
                                     ->required()
+                                    ->unique(ignoreRecord: true)
                                     ->helperText('يمكن تعديل الرابط يدوياً إذا رغبت.')
                                     ->maxLength(255)
                                     ->columnSpanFull(),

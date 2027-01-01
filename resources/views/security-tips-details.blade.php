@@ -46,7 +46,7 @@
                         <p class="article-summary">{{ $tip->excerpt }}</p>
                     @endif
 
-                    <div class="prose">{!! str($tip->content)->markdown() !!}</div>
+                    <div class="prose">{!! str($tip->content)->markdown()->sanitizeHtml() !!}</div>
 
                     <div class="article-end">
                         <a href="{{ route('security_tips') }}" class="btn btn-line">العودة إلى الإرشادات</a>

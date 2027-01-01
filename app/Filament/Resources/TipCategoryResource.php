@@ -8,6 +8,7 @@ use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables;
@@ -38,7 +39,16 @@ class TipCategoryResource extends Resource
     {
         return $schema
             ->components([
-                //
+                TextInput::make('name')
+                    ->label('اسم التصنيف')
+                    ->required()
+                    ->maxLength(255),
+
+                TextInput::make('slug')
+                    ->label('الرابط (Slug)')
+                    ->required()
+                    ->unique(ignoreRecord: true)
+                    ->maxLength(255),
             ]);
     }
 

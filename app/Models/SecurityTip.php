@@ -30,8 +30,14 @@ class SecurityTip extends Model
 
     protected static function booted(): void
     {
+        // A poster belongs to its video, so a new video needs a new one
+        static::updating(function (SecurityTip $model) {
+            if ($model->isDirty('video_path') && ! $model->isDirty('video_poster')) {
+                $model->video_poster = null;
+            }
+        });
+
         static::saved(function (SecurityTip $model) {
-            // only when there's a video and either no poster or video changed
             if ($model->video_path && ! $model->video_poster) {
                 GenerateVideoThumbnail::dispatch($model->id);
             }
