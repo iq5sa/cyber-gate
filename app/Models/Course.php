@@ -10,6 +10,9 @@ class Course extends Model
 {
     protected $fillable = ['title', 'description', 'category_id', 'is_active'];
     use HasFactory;
+
+    protected $casts = ['is_active' => 'boolean'];
+
     public function category()
     {
         return $this->belongsTo(CourseCategory::class);
@@ -28,5 +31,10 @@ class Course extends Model
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    public function enrollmentFor(?User $user): ?Enrollment
+    {
+        return $user ? $this->enrollments()->whereBelongsTo($user)->first() : null;
     }
 }

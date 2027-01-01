@@ -40,9 +40,20 @@
                     <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>الرئيسية</a></li>
                     <li><a href="{{ route('legislations') }}" @if(request()->routeIs('legislations')) aria-current="page" @endif>اللوائح والتشريعات</a></li>
                     <li><a href="{{ route('security_tips') }}" @if(request()->routeIs('security_tips', 'show_tip')) aria-current="page" @endif>الإرشادات التوعوية</a></li>
+                    <li><a href="{{ route('courses.index') }}" @if(request()->routeIs('courses.*')) aria-current="page" @endif>الدورات</a></li>
                     <li><a href="{{ route('get_help') }}" @if(request()->routeIs('get_help')) aria-current="page" @endif>الأسئلة الشائعة</a></li>
                 </ul>
-                <a class="btn btn-main btn-small" href="{{ route('report_incident') }}">إبلاغ عن حادث</a>
+                <div class="nav-actions">
+                    @auth
+                        <form action="{{ route('logout') }}" method="post">
+                            @csrf
+                            <button class="btn btn-line btn-small" type="submit">خروج</button>
+                        </form>
+                    @else
+                        <a class="btn btn-line btn-small" href="{{ route('login') }}">دخول</a>
+                    @endauth
+                    <a class="btn btn-main btn-small" href="{{ route('report_incident') }}">إبلاغ عن حادث</a>
+                </div>
             </div>
         </div>
     </nav>

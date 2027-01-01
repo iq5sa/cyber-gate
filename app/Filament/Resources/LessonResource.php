@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\LessonResource\Pages;
 use App\Models\Course;
 use App\Models\Lesson;
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,14 +17,15 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class LessonResource extends Resource
 {
     protected static ?string $model = Lesson::class;
-    protected static string|null|\UnitEnum $navigationGroup = 'نظام الدورات';
+    protected static string|null|UnitEnum $navigationGroup = 'نظام الدورات';
     protected static ?string $label = "درس/مادة";
     protected static ?string $pluralLabel = "الدروس";
-    protected static string|null|\BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Schema $schema): Schema
     {
@@ -47,7 +49,8 @@ class LessonResource extends Resource
                             ->required(),
 
                         RichEditor::make('content')
-                            ->label('المحتوى'),
+                            ->label('المحتوى')
+                            ->fileAttachmentsVisibility('public'),
 
                         TextInput::make('video_url')
                             ->label('رابط الفيديو'),
@@ -56,7 +59,7 @@ class LessonResource extends Resource
                             ->numeric()
                             ->label('الترتيب'),
                     ])
-                    ->columns(2),
+                    ->columns(),
             ])->columnSpanFull(),
         ]);
     }
@@ -82,8 +85,8 @@ class LessonResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                    DeleteBulkAction::make()
+                ])
             ]);
     }
 

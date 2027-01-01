@@ -17,4 +17,20 @@ class Exam extends Model
     {
         return $this->hasMany(Question::class);
     }
+
+    public function attempts()
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
+
+    /**
+     * Learners can only take an exam when every question can be answered correctly.
+     */
+    public function isReady(): bool
+    {
+        return $this->questions()->exists()
+            && $this->questions()
+                ->whereDoesntHave('answers', fn ($query) => $query->where('is_correct', true))
+                ->doesntExist();
+    }
 }

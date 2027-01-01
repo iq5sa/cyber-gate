@@ -4,19 +4,24 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EnrollmentResource\Pages;
 use App\Models\Enrollment;
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
+use UnitEnum;
 
 class EnrollmentResource extends Resource
 {
     protected static ?string $model = Enrollment::class;
-    protected static string|null|\UnitEnum $navigationGroup = 'نظام الدورات';
-    protected static string|null|\BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|null|UnitEnum $navigationGroup = 'نظام الدورات';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $label = "مشترك";
     protected static ?string $pluralLabel = "المشتركين";
@@ -25,7 +30,24 @@ class EnrollmentResource extends Resource
     {
         return $schema
             ->components([
-                //
+                Select::make('user_id')
+                    ->label('المستخدم')
+                    ->relationship('user', 'name')
+                    ->searchable(['name', 'email'])
+                    ->preload()
+                    ->required(),
+
+                Select::make('course_id')
+                    ->label('الدورة')
+                    ->relationship('course', 'title')
+                    ->searchable()
+                    ->preload()
+                    ->required()
+                    ->unique(
+                        ignoreRecord: true,
+                        modifyRuleUsing: fn (Unique $rule, Get $get) => $rule->where('user_id', $get('user_id')),
+                    )
+                    ->validationMessages(['unique' => 'هذا المستخدم مسجل في الدورة بالفعل.']),
             ]);
     }
 

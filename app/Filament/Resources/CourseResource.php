@@ -4,34 +4,33 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CourseResource\Pages;
 use App\Models\Course;
-use Filament\Actions\Action;
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Illuminate\Support\Facades\Storage;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
+
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use MWGuerra\FileManager\Enums\FileType;
+use MWGuerra\FileManager\Models\FileSystemItem;
 use MWGuerra\FileManager\Schemas\Components\FileManagerEmbed;
+use UnitEnum;
 
 
 class CourseResource extends Resource
 {
     protected static ?string $model = Course::class;
-    protected static string|null|\UnitEnum $navigationGroup = 'نظام الدورات';
-    protected static string|null|\BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|null|UnitEnum $navigationGroup = 'نظام الدورات';
+    protected static string|null|BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $label = "دورة";
     protected static ?string $pluralLabel = "الدورات التدريبية";
@@ -42,7 +41,7 @@ class CourseResource extends Resource
             Wizard::make([
                 Wizard\Step::make('معلومات الدورة')
                     ->schema([
-                        Grid::make(2)
+                        Grid::make()
                             ->schema([
                                 TextInput::make('title')
                                     ->label('اسم الدورة')
@@ -60,6 +59,10 @@ class CourseResource extends Resource
                         RichEditor::make('description')
                             ->label('الوصف الكامل')
                             ->columnSpanFull(),
+
+                        Toggle::make('is_active')
+                            ->label('ظاهرة للمتدربين')
+                            ->default(true),
                     ]),
 
                 Wizard\Step::make('الدروس')
@@ -83,13 +86,19 @@ class CourseResource extends Resource
 
                                             RichEditor::make('content')
                                                 ->label('محتوى الدرس')
+                                                ->fileAttachmentsVisibility('public')
                                                 ->columnSpanFull(),
                                         ])
                                         ->columns(1),
 
                                     Wizard\Step::make('اختيار الفيديو')
-                                        ->description('اختر الفيديو من مستعرض الملفات داخل نافذة موسعة')
+                                        ->description('ارفع الفيديو في مستعرض الملفات، ثم اختره من القائمة')
                                         ->schema([
+                                            Select::make('video_url')
+                                                ->label('فيديو الدرس')
+                                                ->options(fn (?string $state): array => self::videoOptions($state))
+                                                ->searchable(),
+
                                             FileManagerEmbed::make()
                                                 ->height('400px')
                                                 ->disk('public')
@@ -107,6 +116,21 @@ class CourseResource extends Resource
         ]);
     }
 
+    /**
+     * Videos from the file manager, plus the current value when it is an outside link.
+     */
+    private static function videoOptions(?string $current): array
+    {
+        $options = FileSystemItem::query()
+            ->where('file_type', FileType::Video->value)
+            ->whereNotNull('storage_path')
+            ->orderBy('name')
+            ->pluck('name', 'storage_path')
+            ->all();
+
+        return filled($current) ? $options + [$current => $current] : $options;
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -115,7 +139,7 @@ class CourseResource extends Resource
 
                 Tables\Columns\TextColumn::make('title')->label('الدورة')->searchable(),
                 Tables\Columns\TextColumn::make('category.name')->label('التصنيف'),
-//                Tables\Columns\IconColumn::make('is_active')->label('نشطة')->boolean(),
+                Tables\Columns\IconColumn::make('is_active')->label('نشطة')->boolean(),
                 Tables\Columns\TextColumn::make('created_at')->label('تاريخ الإنشاء')->dateTime(),
             ])
             ->filters([
@@ -160,56 +184,6 @@ class CourseResource extends Resource
         ];
     }
 
-    protected static function getVideoDirectories(): array
-    {
-        return collect(Storage::disk('public')->allFiles('videos/courses'))
-            ->filter(fn (string $path) => in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['mp4', 'ogg', 'webm']))
-            ->map(fn (string $path) => dirname($path))
-            ->unique()
-            ->sort()
-            ->mapWithKeys(fn (string $directory) => [$directory => str_replace('videos/', '', $directory)])
-            ->all();
-    }
 
-    protected static function getVideosForDirectory(?string $directory): array
-    {
-        if (blank($directory)) {
-            return [];
-        }
 
-        return collect(Storage::disk('public')->files($directory))
-            ->filter(fn (string $path) => in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['mp4', 'ogg', 'webm']))
-            ->sort()
-            ->mapWithKeys(fn (string $path) => [$path => basename($path)])
-            ->all();
-    }
-
-    protected static function getFirstVideoDirectory(): ?string
-    {
-        return array_key_first(static::getVideoDirectories());
-    }
-
-    protected static function getVideoDescriptionsForDirectory(?string $directory): array
-    {
-        if (blank($directory)) {
-            return [];
-        }
-
-        return collect(Storage::disk('public')->files($directory))
-            ->filter(fn (string $path) => in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['mp4', 'ogg', 'webm']))
-            ->sort()
-            ->mapWithKeys(fn (string $path) => [$path => $path])
-            ->all();
-    }
-
-    protected static function getDirectorySummary(?string $directory): string
-    {
-        if (blank($directory)) {
-            return 'لا يوجد مجلد محدد';
-        }
-
-        $filesCount = count(static::getVideosForDirectory($directory));
-
-        return "{$directory} يحتوي على {$filesCount} ملف فيديو";
-    }
 }

@@ -10,6 +10,11 @@ class Enrollment extends Model
         'user_id', 'course_id', 'progress', 'is_completed', 'completed_at'
     ];
 
+    protected $casts = [
+        'is_completed' => 'boolean',
+        'completed_at' => 'datetime',
+    ];
+
     public function course()
     {
         return $this->belongsTo(Course::class);
@@ -18,5 +23,10 @@ class Enrollment extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function completedLessons()
+    {
+        return $this->belongsToMany(Lesson::class, 'lesson_completions')->withTimestamps();
     }
 }

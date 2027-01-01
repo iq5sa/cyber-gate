@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\QuestionResource\RelationManagers;
 
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -26,6 +29,13 @@ class AnswersRelationManager extends RelationManager
         return $table->columns([
             Tables\Columns\TextColumn::make('answer')->label('الإجابة'),
             Tables\Columns\IconColumn::make('is_correct')->boolean()->label('صحيحة'),
-        ]);
+        ])
+            ->headerActions([
+                CreateAction::make()->label('إضافة إجابة'),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ]);
     }
 }
