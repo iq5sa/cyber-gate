@@ -163,7 +163,8 @@ class CourseResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->missingBulkProcessingFailureNotificationMessage('لا يمكن حذف الدورات التي فيها نتائج اختبار.'),
                 ]),
             ]);
     }

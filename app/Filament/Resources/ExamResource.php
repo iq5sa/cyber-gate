@@ -71,6 +71,7 @@ class ExamResource extends Resource
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->missingBulkProcessingFailureNotificationMessage('لا يمكن حذف اختبار فيه نتائج متدربين.')
                 ])
             ]);
     }
